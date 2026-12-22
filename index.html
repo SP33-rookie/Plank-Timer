@@ -136,7 +136,7 @@ document.querySelectorAll(".vrsta").forEach((r,i)=>r.firstChild.textContent=t[[1
 [...$("glas").options].forEach((o,i)=>o.text=t[14+i]);
 const b=$("nakljucno");b.textContent="🎲 "+{en:"Random",de:"Zufall",fr:"Aléatoire",it:"Casuale",sl:"Naključno",sr:"Nasumično",sc:"Насумично"}[j];b.disabled=$("superman").disabled=$("vaja").disabled=akt();
 const i=["en","de","fr","it","sl","sr","sc"].indexOf(j);
-$("vaja").textContent=["Classic|Left|Right|Skipping|Jumping jacks|Various","Klassisch|Links|Rechts|Skipping|Hampelmann|Diverses","Classique|Gauche|Droite|Skipping|Jumping jacks|Divers","Classico|Sinistro|Destro|Skip|Jumping jack|Vario","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Класични|Леви|Десни|Скипинг|Џампинг џек|Разно"][i].split("|")[vaja];
+$("vaja").textContent=["Classic|Left|Right|Skipping|Jumping jacks|Random","Klassisch|Links|Rechts|Skipping|Hampelmann|Diverses","Classique|Gauche|Droite|Skipping|Jumping jacks|Divers","Classico|Sinistro|Destro|Skip|Jumping jack|Vario","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Класични|Леви|Десни|Скипинг|Џампинг џек|Разно"][i].split("|")[vaja];
 $("preskoci").textContent=["Skip","Weiter","Passer","Salta","Preskoči","Preskoči","Прескочи"][i]+" ⏭";$("preskoci").hidden=faza!="pavza";
 if(faza=="priprava")$("faza").textContent=["Get ready","Mach dich bereit","Prépare-toi","Preparati","Pripravi se","Pripremi se","Припреми се"][i];
 if(faza=="delo"&&vaja>2)$("faza").textContent=$("vaja").textContent;

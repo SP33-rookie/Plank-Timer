@@ -136,9 +136,10 @@ document.querySelectorAll(".vrsta").forEach((r,i)=>r.firstChild.textContent=t[[1
 [...$("glas").options].forEach((o,i)=>o.text=t[14+i]);
 const b=$("nakljucno");b.textContent="🎲 "+{en:"Random",de:"Zufall",fr:"Aléatoire",it:"Casuale",sl:"Naključno",sr:"Nasumično",sc:"Насумично"}[j];b.disabled=$("superman").disabled=$("vaja").disabled=akt();
 const i=["en","de","fr","it","sl","sr","sc"].indexOf(j);
-$("vaja").textContent=["Classic|Left|Right","Klassisch|Links|Rechts","Classique|Gauche|Droite","Classico|Sinistro|Destro","Klasični|Levi|Desni","Klasični|Levi|Desni","Класични|Леви|Десни"][i].split("|")[vaja];
+$("vaja").textContent=["Classic|Left|Right|Skipping|Jumping jacks|Various","Klassisch|Links|Rechts|Skipping|Hampelmann|Diverses","Classique|Gauche|Droite|Skipping|Jumping jacks|Divers","Classico|Sinistro|Destro|Skip|Jumping jack|Vario","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Klasični|Levi|Desni|Skipping|Jumping jacks|Razno","Класични|Леви|Десни|Скипинг|Џампинг џек|Разно"][i].split("|")[vaja];
 $("preskoci").textContent=["Skip","Weiter","Passer","Salta","Preskoči","Preskoči","Прескочи"][i]+" ⏭";$("preskoci").hidden=faza!="pavza";
 if(faza=="priprava")$("faza").textContent=["Get ready","Mach dich bereit","Prépare-toi","Preparati","Pripravi se","Pripremi se","Припреми се"][i];
+if(faza=="delo"&&vaja>2)$("faza").textContent=$("vaja").textContent;
 $("skupaj").textContent=" · ⏱ "+fmt(v.delo*v.serije+v.pavza*(v.serije-1))+" · 🔥 "+niz()}
 function pljusk(el){q=Math.max(0,q-45);if(matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate)return;
 [el,$("krog")].forEach(x=>x.animate([{transform:"scale(1)",borderRadius:getComputedStyle(x).borderRadius},{transform:"scale(1.05,.94)"},{transform:"scale(.97,1.04)"},{transform:"scale(1.01,.99)"},{transform:"scale(1)"}],{duration:450,easing:"ease-out"}))}
@@ -153,6 +154,11 @@ for(const p of d){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.06;p.z-=.012;g.gl
 requestAnimationFrame(f)})()}
 let vaja=0,C=[44,44,65,52,118,66,150,73,180,80,184,90,65,88,38,88];
 const S=[46,43,64,54,112,72,146,83,174,90,180,90,64,89,40,90];
+// gibanje: skipping, jumping jacks, razno (raztezanje)
+function gib(){const t=Date.now()/(vaja==3?110:vaja==4?170:500),w=Math.sin(t);
+if(vaja==3){const a=Math.max(0,w),b=Math.max(0,-w);return[[100,16,100,34,100,60,100+20*a,77-14*a,100+12*a,92-18*a,108+12*a,92-18*a,100+14*w,48,112+18*w,42],`M100 60L${100+20*b} ${77-14*b}L${100+12*b} ${92-18*b}h8M100 34L${100-14*w} 48L${112-18*w} 42`]}
+if(vaja==4){const s=(w+1)/2,x=14+8*s,y=50-24*s,h=62-54*s,k=5+13*s,g=7+27*s;return[[100,16,100,34,100,60,100+k,76,100+g,92,108+g,92,100+x,y,118,h],`M100 60L${100-k} 76L${100-g} 92h-8M100 34L${100-x} ${y}L82 ${h}`]}
+const d=14*w;return[[100+d,17,100+d*.7,35,100,61,108,77,114,92,122,92,112+d,22,104+d*1.6,8],`M100 61L92 77L86 92h-8M${100+d*.7} 35L${88+d} 22L${96+d*1.6} 8`]}
 const akt=()=>faza!="stop"&&faza!="konec";
 function dnevi(){try{return JSON.parse(localStorage.plankDni||"[]")}catch(e){return[]}}
 function zapisi(){const a=dnevi(),d=new Date().toDateString();if(!a.includes(d))try{localStorage.plankDni=JSON.stringify([...a,d].slice(-400))}catch(e){}}
@@ -181,7 +187,7 @@ v.delo=opis.delo[3];v.pavza=60;v.serije=5;try{localStorage.plank=JSON.stringify(
 function tema(s){document.documentElement.classList.toggle("svetlo",s);$("tema").textContent=s?"🌙":"☀️"}
 try{tema(localStorage.plankTema=="s")}catch(e){}
 $("tema").onclick=()=>{const s=!document.documentElement.classList.contains("svetlo");tema(s);try{localStorage.plankTema=s?"s":"t"}catch(e){}pljusk($("tema"))};
-$("vaja").onclick=()=>{vaja=(vaja+1)%3;document.querySelector("svg").style.transform=vaja==2?"scaleX(-1)":"none";prikaz();pljusk($("vaja"))};
+$("vaja").onclick=()=>{vaja=(vaja+1)%6;document.querySelector("svg").style.transform=vaja==2?"scaleX(-1)":"none";prikaz();pljusk($("vaja"))};
 $("preskoci").onclick=()=>{nova("delo",v.delo);prikaz()};
 document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&tece)try{lock=await navigator.wakeLock.request("screen")}catch(e){}});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -202,8 +208,8 @@ let q=100,m=0;
 // glava, rama, kolk, koleno, gleženj, prsti, komolec, dlan: plank in počitek
 const A=[44,44,65,52,118,66,150,73,180,80,184,90,65,88,38,88],B=[40,81,62,86,115,87,142,60,166,90,178,90,88,91,110,91];
 function figura(){const pocitek=faza=="pavza"||faza=="konec"||faza=="priprava";m+=((pocitek?1:0)-m)*.07;const d=Math.sin(Date.now()/600)*2*m;
-const P=pocitek?B:vaja?S:A;C=C.map((c,i)=>c+(P[i]-c)*.07);const p=[...C];
-$("roka").setAttribute("d",`M${p[2]} ${p[3]}l0 -34`);$("roka").style.opacity=vaja&&!pocitek?1:0;p[3]-=d;
+const G=!pocitek&&vaja>2?gib():null,P=pocitek?B:G?G[0]:vaja?S:A;C=C.map((c,i)=>c+(P[i]-c)*(G?.3:.07));const p=[...C];
+$("roka").setAttribute("d",G?G[1]:`M${p[2]} ${p[3]}l0 -34`);$("roka").style.opacity=vaja&&!pocitek?1:0;p[3]-=d;
 $("glava").setAttribute("cx",p[0]);$("glava").setAttribute("cy",p[1]);
 $("telo").setAttribute("d",`M${p[2]} ${p[3]}L${p[4]} ${p[5]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}L${p[10]} ${p[11]}M${p[2]} ${p[3]}L${p[12]} ${p[13]}L${p[14]} ${p[15]}`)}
 (function tok(){const vse=faza=="pavza"?v.pavza:faza=="priprava"?10:v.delo,s=tece?Math.max(0,(konec-Date.now())/1000):ostane;

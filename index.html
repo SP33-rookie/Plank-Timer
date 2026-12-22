@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plank timer</title>
+<meta name="claude:search" content="Časovnik za plank v slovenščini. Nastaviš čas dela, pavzo in število serij, nato spremljaš odštevanje in opravljene serije.">
+<style>
+:root{--bg:#000;--fg:#fff;--card:#171a12;--go:#39ff6a;--rest:#ffe600;--on:#000;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark}}
+:root[data-theme=dark]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,system-ui,sans-serif;text-align:center}
+main{max-width:420px;margin:auto;padding:20px}
+h1{font-size:2rem;font-weight:800;font-style:italic;letter-spacing:-.03em;text-align:left;margin:0 0 16px}
+#krog{--p:100%;width:min(290px,78vw);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) var(--p),var(--card) 0)}
+@property --c{syntax:"<color>";inherits:true;initial-value:#39ff6a}
+#krog{--c:var(--go);transition:--c .6s}
+.rest #krog{--c:var(--rest)}
+svg{position:absolute;z-index:-2;left:9%;width:82%;bottom:8%;fill:none;stroke:#434343;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+#faza,#cas,.glavni{transition:color .6s,background-color .6s}
+button{transition:transform .4s cubic-bezier(.3,2.5,.5,1),background-color .6s}
+button:active{transform:scale(.9)}
+*{touch-action:manipulation}
+.vrsta{flex-wrap:wrap}
+input[type=range]{width:100%;height:36px;margin:4px 0 0;accent-color:var(--go)}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#krog>div{width:88%;aspect-ratio:1;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;isolation:isolate}
+#krog>div::before{content:"";position:absolute;z-index:-1;width:200%;height:200%;left:-50%;top:calc(108% - var(--p)*1.1);border-radius:43%;background:var(--c);opacity:.28;animation:val 7s linear infinite}
+@keyframes val{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#krog>div::before{animation:none}}
+#faza{font-size:1.1rem;font-weight:600;color:var(--go)}
+#cas{font-size:4.8rem;font-weight:800;font-style:italic;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--go);line-height:1.2}
+.rest #cas,.rest #faza{color:var(--rest)}
+.vrsta{display:flex;justify-content:space-between;align-items:center;font-weight:600;background:var(--card);border-radius:20px;padding:10px 14px;margin:8px 0}
+button{font:inherit;border:0;border-radius:999px;background:var(--bg);color:var(--fg);min-width:44px;min-height:44px}
+b{display:inline-block;min-width:64px}
+select{font:inherit;min-height:44px;border:0;border-radius:999px;background:var(--bg);color:var(--fg);padding:0 12px}
+body.utrip{animation:utrip 1s steps(1) 8}
+@keyframes utrip{50%{background:var(--go)}}
+.glavni{width:100%;margin-top:10px;background:var(--go);color:var(--on);font-weight:800;font-size:1.25rem;min-height:62px}
+.rest .glavni{background:var(--rest)}
+#reset{width:100%;margin-top:8px;background:var(--card)}
+main{padding:8px 14px;display:grid;grid-template-columns:1fr 1fr;column-gap:8px;align-content:start}
+main>*{grid-column:1/-1;min-width:0}
+h1{font-size:1.3rem;margin:0 0 6px}
+p{margin:6px 0;font-weight:600}
+#krog{width:max(130px,min(74vw,290px,calc(100dvh - 430px)));container-type:inline-size}
+#cas{font-size:26cqw}
+#faza{font-size:7cqw}
+.vrsta{padding:4px 12px;margin:3px 0;border-radius:16px}
+.vrsta button{min-width:40px;min-height:36px}
+main>label.vrsta{grid-column:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;font-size:.75rem;padding:4px 8px}
+select{min-height:36px;font-size:1rem;width:100%}
+main>.glavni,main>#reset{grid-column:auto;margin-top:6px;min-height:50px}
+main>#reset{background:var(--card)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:none;height:24px;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--go) var(--f),#3a3d33 var(--f))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid var(--go);box-shadow:0 0 10px var(--go)}
+input[type=range]:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<main>
+<h1>Plank timer</h1>
+<div id="krog"><div><svg viewBox="0 0 200 100" aria-hidden="true"><path id="telo"/><circle id="glava" r="12" fill="#434343" stroke="none"/><path d="M20 95H192" style="stroke-width:3"/></svg><div id="faza">Pripravljen</div>
+<div id="cas">0:30</div></div></div>
+<p>Opravljene serije: <span id="stevec">0 / 3</span></p>
+<div id="nast"></div>
+<label class="vrsta">Glas<select id="glas"><option value="z">Ženski</option><option value="m">Moški</option><option value="r">Robot</option><option value="p">Samo pisk</option></select></label>
+<label class="vrsta">Jezik<select id="jezik"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="it">Italiano</option><option value="sl">Slovenščina</option><option value="sr">Srpski</option><option value="sc">Српски</option></select></label>
+<button class="glavni" id="start">Začni</button>
+<button id="reset">Ponastavi</button>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const v={delo:30,pavza:15,serije:3},opis={delo:["Delo",1,1,180],pavza:["Pavza",1,0,120],serije:["Serije",1,1,20]};
+try{Object.assign(v,JSON.parse(localStorage.plank||"{}"))}catch(e){}
+let faza="stop",ostane=v.delo,konec=0,tece=false,narejene=0,ac,lock;
+let zadnji;
+function reci(t){const g=$("glas").value;if(g=="p"||!window.speechSynthesis){pisk();return}
+const j="en",vsi=speechSynthesis.getVoices();
+let na=vsi.filter(x=>x.lang.startsWith(j=="sc"?"sr":j)),besede=String(t);
+if(!na.length&&(j=="sr"||j=="sc")){na=vsi.filter(x=>x.lang.startsWith("hr"));if(besede=="Браво!")besede="Bravo!"}
+if(vsi.length&&!na.length){pisk();return}
+const u=new SpeechSynthesisUtterance(besede);u.rate=1.1;u.lang={en:"en-US",de:"de-DE",fr:"fr-FR",it:"it-IT",sl:"sl-SI",sr:"sr-RS",sc:"sr-RS"}[j];
+const moski=/daniel|aaron|fred|martin|markus|yannick|thomas|nicolas|luca/i;
+const glas=na.find(x=>g=="z"?/samantha|anna|amelie|am\u00e9lie|alice|tina|lana/i.test(x.name):moski.test(x.name))||na[0];if(glas){u.voice=glas;u.lang=glas.lang}
+u.pitch={z:1.2,m:.7,r:.1}[g];speechSynthesis.cancel();speechSynthesis.speak(u)}
+try{$("glas").value=localStorage.plankGlas||"z"}catch(e){}
+$("glas").onchange=()=>{try{localStorage.plankGlas=$("glas").value}catch(e){}pljusk($("glas").parentNode);reci(T.en[1])};
+try{$("jezik").value=localStorage.plankJezik||"sl"}catch(e){$("jezik").value="sl"}
+$("jezik").onchange=()=>{try{localStorage.plankJezik=$("jezik").value}catch(e){}prikaz();pljusk(document.querySelector("main"))};
+const T={
+en:"Plank timer|Ready|Hold the plank|Rest|Done, great job|Sets done|Start|Resume|Stop|Reset|Work|Rest|Sets|Voice|Female|Male|Robot|Beep only|Language|Well done!",
+de:"Plank-Timer|Bereit|Plank halten|Pause|Fertig, super|Sätze geschafft|Start|Weiter|Stopp|Zurücksetzen|Übung|Pause|Sätze|Stimme|Weiblich|Männlich|Roboter|Nur Piepton|Sprache|Gut gemacht!",
+fr:"Minuteur de gainage|Prêt|Tiens la planche|Repos|Terminé, bravo|Séries faites|Démarrer|Reprendre|Arrêter|Réinitialiser|Effort|Repos|Séries|Voix|Femme|Homme|Robot|Bip seul|Langue|Bien joué !",
+it:"Timer plank|Pronto|Tieni il plank|Riposo|Finito, ottimo|Serie fatte|Inizia|Riprendi|Ferma|Azzera|Lavoro|Riposo|Serie|Voce|Femminile|Maschile|Robot|Solo bip|Lingua|Ben fatto!",
+sl:"Plank timer|Pripravljen|Drži plank|Pavza|Končano, bravo|Opravljene serije|Začni|Nadaljuj|Ustavi|Ponastavi|Delo|Pavza|Serije|Glas|Ženski|Moški|Robot|Samo pisk|Jezik|Odlično!",
+sr:"Plank tajmer|Spreman|Drži plank|Pauza|Gotovo, bravo|Urađene serije|Kreni|Nastavi|Zaustavi|Resetuj|Rad|Pauza|Serije|Glas|Ženski|Muški|Robot|Samo pisak|Jezik|Bravo!",
+sc:"Планк тајмер|Спреман|Држи планк|Пауза|Готово, браво|Урађене серије|Крени|Настави|Заустави|Ресетуј|Рад|Пауза|Серије|Глас|Женски|Мушки|Робот|Само писак|Језик|Браво!"};
+for(const k in T)T[k]=T[k].split("|");
+function prevedi(){const j=$("jezik").value,t=T[j];document.documentElement.lang=j=="sc"?"sr-Cyrl":j;
+document.querySelector("h1").textContent=t[0];
+$("faza").textContent=t[{stop:1,delo:2,pavza:3,konec:4}[faza]];
+document.querySelector("p").firstChild.textContent=t[5]+": ";
+$("start").textContent=tece?t[8]:faza=="delo"||faza=="pavza"?t[7]:t[6];$("reset").textContent=t[9];
+document.querySelectorAll(".vrsta").forEach((r,i)=>r.firstChild.textContent=t[[10,11,12,13,18][i]]);
+[...$("glas").options].forEach((o,i)=>o.text=t[14+i])}
+function pljusk(el){q=Math.max(0,q-45);if(matchMedia("(prefers-reduced-motion:reduce)").matches||!el.animate)return;
+[el,$("krog")].forEach(x=>x.animate([{transform:"scale(1)",borderRadius:getComputedStyle(x).borderRadius},{transform:"scale(1.05,.94)"},{transform:"scale(.97,1.04)"},{transform:"scale(1.01,.99)"},{transform:"scale(1)"}],{duration:450,easing:"ease-out"}))}
+function ognjemet(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+const c=document.createElement("canvas"),g=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,zacetek=Date.now();
+c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:20";document.body.append(c);let d=[],n=0;
+(function f(){const t=Date.now()-zacetek;if(faza!="konec"||t>7000){c.remove();return}
+if(t<5500&&n++%22==0){const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.45),b=["#39ff6a","#ffe600","#fff"][Math.random()*3|0];
+for(let i=0;i<60;i++){const a=i/60*6.283,s=1+Math.random()*4;d.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,z:1,b})}}
+g.clearRect(0,0,W,H);d=d.filter(p=>p.z>0);
+for(const p of d){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.06;p.z-=.012;g.globalAlpha=Math.max(0,p.z);g.strokeStyle=p.b;g.lineWidth=4;g.lineCap="round";g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*3,p.y-p.vy*3);g.stroke()}
+requestAnimationFrame(f)})()}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+for(const k in v){const [ime,korak,min,max]=opis[k];const d=document.createElement("div");d.className="vrsta";
+d.innerHTML=`<span>${ime}</span><span><button aria-label="${ime} manj">−</button><b id="v-${k}"></b><button aria-label="${ime} več">+</button></span>`;
+const [m,p]=d.querySelectorAll("button");
+const set=x=>{if(faza!="stop"&&faza!="konec")return;v[k]=Math.min(max,Math.max(min,v[k]+x));try{localStorage.plank=JSON.stringify(v)}catch(e){}ponastavi();pljusk(d)};
+m.onclick=()=>set(-korak);p.onclick=()=>set(korak);
+const r=document.createElement("input");r.type="range";r.id="r-"+k;r.min=min;r.max=max;r.setAttribute("aria-label",ime);
+r.oninput=()=>{if(faza!="stop"&&faza!="konec")return;v[k]=+r.value;try{localStorage.plank=JSON.stringify(v)}catch(e){}ponastavi()};
+r.onchange=()=>pljusk($("krog"));d.append(r);$("nast").append(d)}
+function prikaz(){const n=fmt(Math.ceil(ostane));if($("cas").textContent!=n){$("cas").textContent=n;$("cas").animate&&$("cas").animate([{transform:"scale(1.12,.9)"},{transform:"scale(.96,1.05)"},{transform:"scale(1)"}],350)}$("stevec").textContent=narejene+" / "+v.serije;
+$("faza").textContent={stop:"Pripravljen",delo:"Drži plank",pavza:"Pavza",konec:"Končano, bravo"}[faza];
+document.body.classList.toggle("rest",faza=="pavza");document.body.classList.toggle("utrip",faza=="konec");
+$("start").textContent=tece?"Ustavi":faza=="delo"||faza=="pavza"?"Nadaljuj":"Začni";
+for(const k in v){$("v-"+k).textContent=k=="serije"?v[k]:fmt(v[k]);const r=$("r-"+k);r.value=v[k];r.style.setProperty("--f",(v[k]-opis[k][2])/(opis[k][3]-opis[k][2])*100+"%");r.disabled=faza=="delo"||faza=="pavza"}prevedi()}
+function pisk(){if(!ac)return;const o=ac.createOscillator();o.frequency.value=880;o.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}
+function nova(f,s){faza=f;ostane=s;konec=Date.now()+s*1000;zadnji=0;pisk()}
+function ponastavi(){window.speechSynthesis&&speechSynthesis.cancel();tece=false;faza="stop";narejene=0;ostane=v.delo;prikaz()}
+$("reset").onclick=()=>{ponastavi();pljusk($("reset"))};
+$("start").onclick=async()=>{
+try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+if(tece){tece=false;ostane=Math.max(.1,(konec-Date.now())/1000)}
+else{if(faza=="stop"||faza=="konec"){narejene=0;nova("delo",v.delo)}else konec=Date.now()+ostane*1000;tece=true;
+try{lock=await navigator.wakeLock.request("screen")}catch(e){}}
+prikaz()};
+setInterval(()=>{if(!tece)return;ostane=Math.max(0,Math.ceil((konec-Date.now())/1000));
+if(ostane&&ostane<=5&&ostane!=zadnji){zadnji=ostane;reci(ostane)}
+if(!ostane){if(faza=="delo"){narejene++;if(narejene>=v.serije){faza="konec";tece=false;reci(T.en[19]);ognjemet()}else if(v.pavza)nova("pavza",v.pavza);else nova("delo",v.delo)}else nova("delo",v.delo)}
+prikaz()},200);
+prikaz();
+let q=100,m=0;
+// glava, rama, kolk, koleno, gleženj, prsti, komolec, dlan: plank in počitek
+const A=[44,44,65,52,118,66,150,73,180,80,184,90,65,88,38,88],B=[40,81,62,86,115,87,142,60,166,90,178,90,88,91,110,91];
+function figura(){m+=((faza=="pavza"||faza=="konec"?1:0)-m)*.07;const d=Math.sin(Date.now()/600)*2*m;
+const p=A.map((a,i)=>a+(B[i]-a)*m);p[3]-=d;
+$("glava").setAttribute("cx",p[0]);$("glava").setAttribute("cy",p[1]);
+$("telo").setAttribute("d",`M${p[2]} ${p[3]}L${p[4]} ${p[5]}L${p[6]} ${p[7]}L${p[8]} ${p[9]}L${p[10]} ${p[11]}M${p[2]} ${p[3]}L${p[12]} ${p[13]}L${p[14]} ${p[15]}`)}
+(function tok(){const vse=faza=="pavza"?v.pavza:v.delo,s=tece?Math.max(0,(konec-Date.now())/1000):ostane;
+q+=((faza=="konec"?100:s/vse*100)-q)*.12;$("krog").style.setProperty("--p",q+"%");figura();requestAnimationFrame(tok)})();
+</script>
+</body>
+</html>
